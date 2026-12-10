@@ -13,6 +13,12 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 			filePath: path.resolve(__dirname, 'services/asyncStorage.web.js'),
 		};
 	}
+	if (platform === 'web' && moduleName === '@rnmapbox/maps') {
+		return {
+			type: 'sourceFile',
+			filePath: path.resolve(__dirname, 'services/mapbox.web.js'),
+		};
+	}
 	return context.resolveRequest(context, moduleName, platform);
 };
 
