@@ -12,8 +12,8 @@ firebase.initializeApp({
 });
 
 const messaging = firebase.messaging();
-const SHELL_CACHE = 'househelp-pwa-v2';
-const SHELL_URLS = ['/', '/manifest.webmanifest', '/pwa-192.png', '/pwa-512.png'];
+const SHELL_CACHE = 'househelp-pwa-v3';
+const SHELL_URLS = ['/', '/manifest.webmanifest', '/pwa-192.png', '/pwa-512.png', '/pwa-maskable-512.png', '/apple-touch-icon.png', '/favicon-32.png', '/favicon-64.png', '/logo-mark.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
