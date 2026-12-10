@@ -21,6 +21,9 @@
 .brand-mark { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 4px; color: var(--lime); background: var(--green); font-family: Georgia, 'Times New Roman', serif; font-size: 19px; font-weight: 700; }
 .preview-brand .brand-mark { width: 43px; height: 43px; flex-basis: 43px; font-size: 23px; }
 .footer-brand .brand-mark { width: 28px; height: 28px; flex-basis: 28px; font-size: 15px; }
+.brand-logo { display: block; width: auto; height: 30px; }
+.footer-brand .brand-logo { height: 24px; }
+.preview-logo { display: block; width: 62px; height: auto; flex: 0 0 62px; }
 .brand-suffix { color: var(--green); }
 .site-nav { display: flex; align-items: center; gap: 25px; }
 .site-nav a, .site-nav button { border: 0; color: #35443a; background: transparent; font-size: 13px; font-weight: 700; padding: 0; }
@@ -109,7 +112,7 @@
 @media (max-width: 680px) {
   .site-header { min-height: 92px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 8px; padding: 10px 20px; }
   .site-brand { font-size: 16px; }
-  .site-brand .brand-mark { width: 26px; height: 26px; flex-basis: 26px; font-size: 15px; }
+  .site-brand .brand-logo { height: 24px; }
   .site-nav { width: 100%; justify-content: space-between; gap: 8px; }
   .site-nav a, .site-nav button { font-size: 11px; white-space: nowrap; }
   .site-nav .nav-download { min-height: 30px; gap: 5px; padding: 0 9px; }

@@ -31,7 +31,7 @@ function Home({ navigation }) {
     <div className="househelp-page" id="top">
       <header className="site-header">
         <a className="site-brand" href="#top" aria-label="Househelp.ng home">
-          <span className="brand-mark" aria-hidden="true">H</span>
+          <img className="brand-logo" src="/logo-mark.png" alt="" aria-hidden="true" />
           <span>Househelp<span className="brand-suffix">.ng</span></span>
         </a>
         <nav className="site-nav" aria-label="Main navigation">
@@ -75,7 +75,7 @@ function Home({ navigation }) {
             </div>
             <div className="app-preview">
               <div className="preview-brand">
-                <span className="brand-mark" aria-hidden="true">H</span>
+                <img className="preview-logo" src="/logo-mark.png" alt="" aria-hidden="true" />
                 <div><strong>Househelp.ng</strong><span>Home support and paid work.</span></div>
               </div>
               <p className="preview-heading">What brings you here?</p>
@@ -120,7 +120,7 @@ function Home({ navigation }) {
       </main>
 
       <footer className="site-footer">
-        <a className="footer-brand" href="#top"><span className="brand-mark" aria-hidden="true">H</span><span>Househelp.ng</span></a>
+        <a className="footer-brand" href="#top" aria-label="Househelp.ng home"><img className="brand-logo" src="/logo-mark.png" alt="" aria-hidden="true" /><span>Househelp.ng</span></a>
         <p>Connecting homes and people ready to help.</p>
         <span>© {new Date().getFullYear()} Househelp.ng</span>
       </footer>
