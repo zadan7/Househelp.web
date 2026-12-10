@@ -1,0 +1,51 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+android/
+HousehelpBackend/node_modules/
+HousehelpBackend/.env/
+HousehelpBackend/househelporg.json/
+HousehelpBackend/househelporg5.json/
+.env/
+.env
+.env.*
+!.env.example
+
+
+# Expo
+.expo/
+dist/
+web-build/
+
+# Native
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+credentials.json
+key.ssh*
+ssh
+ssh.pub
+google-services*.json
+*.swp
