@@ -33,6 +33,7 @@ const NOTIFY_URL = 'https://househelp-app-h28t.vercel.app/sendNotificationToUser
 const notificationTargetsFor = (profile) => [
   profile?.webPushToken && { token: profile.webPushToken, platform: 'web' },
   profile?.fcmtoken && { token: profile.fcmtoken, platform: 'native' },
+  profile?.expotoken && { token: profile.expotoken, platform: 'expo' },
 ].filter((target) => target?.token);
 
 // If you know the exact field that stores the house-front picture, put its name here
@@ -538,6 +539,24 @@ const CMappage = ({ navigation, route: navigationRoute }) => {
     body: `Job: ${requestData?.chores?.map((c) => c.chore).join(', ')} \nPay: ₦${requestData?.totalCost}\nClient: Mr ${requestData?.clientData?.firstname} Apartment Size: ${requestData?.clientData?.apartmentsize}`,
   });
 
+  // Turns a failed notification request into a short, readable reason for the alert.
+  const failureReason = async (outcome) => {
+    // Accepts either a settled promise result (bulk send) or a plain Response (single send).
+    const response = typeof outcome?.status === 'string' ? (outcome.status === 'fulfilled' ? outcome.value : null) : outcome;
+    if (!response || typeof response.status !== 'number') return 'the server could not be reached (check your connection)';
+    let detail = '';
+    try {
+      const body = await response.clone().json();
+      detail = body.error || body.message || '';
+    } catch (e) {}
+    console.warn('Notification failed:', response.status, detail);
+    if (response.status === 401) return 'the server refused the request (login check)';
+    if (/not-registered|registration token|requested entity was not found/i.test(detail)) {
+      return 'that househelp\'s phone or browser is no longer registered for notifications (they need to open the app and log in again)';
+    }
+    return `${detail || 'server error'} (code ${response.status})`;
+  };
+
   // 4. Notify househelps near the client. Prefers the same LGA, then the same state, then
   //    anyone with notifications on, so a job is never sent to nobody just because of area.
   const norm = (v) => String(v || '').trim().toLowerCase();
@@ -584,13 +603,9 @@ const CMappage = ({ navigation, route: navigationRoute }) => {
       const sent = sentHelpers.size;
       if (silent) return;
       if (sent === 0) {
-        const code = results.find((r) => r.status === 'fulfilled')?.value?.status;
-        Alert.alert(
-          'Not sent',
-          code === 401
-            ? 'The server refused the notification (login check). Please try again in a moment.'
-            : `We found ${targets.length} househelp(s) but the notification could not be delivered. Try again.`
-        );
+        const firstFailure = results.find((r) => r.status === 'rejected' || !r.value?.ok);
+        const reason = await failureReason(firstFailure);
+        Alert.alert('Not sent', `We found ${targets.length} househelp(s) but the notification could not be delivered: ${reason}.`);
       } else {
         Alert.alert('Sent', `${sent} househelp${sent === 1 ? '' : 's'} ${scope} ${sent === 1 ? 'has' : 'have'} been notified.`.replace('  ', ' '));
       }
@@ -616,10 +631,14 @@ const CMappage = ({ navigation, route: navigationRoute }) => {
           body: JSON.stringify(buildNotificationPayload(notificationTarget)),
         })
       ));
-      if (!results.some((result) => result.ok)) throw new Error('bad response');
+      if (!results.some((result) => result.ok)) {
+        const reason = await failureReason(results[0]);
+        Alert.alert('Not sent', `We could not notify ${helper.name || 'this househelp'}: ${reason}.`);
+        return;
+      }
       Alert.alert('Sent', `${helper.name || 'The househelp'} has been notified.`);
     } catch (e) {
-      Alert.alert('Not sent', 'We could not notify this househelp. Try again.');
+      Alert.alert('Not sent', 'We could not notify this househelp. Check your connection and try again.');
     } finally {
       setNotifying(false);
     }

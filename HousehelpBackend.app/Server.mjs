@@ -76,11 +76,13 @@ app.post('/sendNotificationToUser', requireUser, async (req, res) => {
   // The app sends jobId; accept both spellings
   const jobId = req.body.jobId || req.body.jobid;
 
-  if (!token || !['native', 'web'].includes(platform)) {
+  if (!token || !['native', 'web', 'expo'].includes(platform)) {
     return res.status(400).json({ message: 'No FCM token provided.' });
   }
 
-  const result = await sendNotification(token, title, body, userId, jobId, screen, platform);
+  const result = platform === 'expo'
+    ? await sendExpoNotification(token, title, body, userId, jobId, screen)
+    : await sendNotification(token, title, body, userId, jobId, screen, platform);
 
   if (result.success) {
     res.status(200).json({ message: 'Notification sent!', messageId: result.messageId });
@@ -89,22 +91,56 @@ app.post('/sendNotificationToUser', requireUser, async (req, res) => {
   }
 });
 
+const ALLOWED_SCREENS = [
+  'Home', 'Request', 'HSignup', 'login', 'partime', 'fulltime', 'selectchores',
+  'Partdetails', 'Signup', 'Guarantor', 'codevalidation', 'CSignup',
+  'codevalidation2', 'hdashboard', 'cdashboard', 'admin', 'cprofile', 'csettings',
+  'cmakerequest', 'arriving', 'requestconfirmation', 'cHousehelplist',
+  'HousehelpDetail', 'hpartime', 'cstartjob', 'hstartjob', 'hcurrentjob',
+  'awaitingconfirmation', 'referandearn', 'cmappage', 'ccompletedjobs',
+  'cfulltimelivein', 'cfulltimeliveout', 'cfulltimeselection', 'cmyfulltime',
+  'csalaryhistory', 'hfulltime', 'hprofile', 'happliedjobs', 'hwallet', 'cwallet',
+];
+
+// Expo push tokens ("ExponentPushToken[...]") are delivered through Expo's push service.
+async function sendExpoNotification(token, title, body, userId, jobId, screen) {
+  if (!/^Expo(nent)?PushToken\[.+\]$/.test(token)) {
+    return { success: false, error: 'Not a valid Expo push token.' };
+  }
+  try {
+    const response = await fetch('https://exp.host/--/api/v2/push/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        to: token,
+        title,
+        body,
+        sound: 'default',
+        priority: 'high',
+        channelId: 'jobs_v2', // must match JOBS_CHANNEL in App.js
+        data: {
+          screen: ALLOWED_SCREENS.includes(screen) ? screen : 'hpartime',
+          userId: String(userId || ''),
+          jobId: String(jobId || ''),
+        },
+      }),
+    });
+    const json = await response.json().catch(() => ({}));
+    const ticket = Array.isArray(json.data) ? json.data[0] : json.data;
+    if (response.ok && ticket?.status === 'ok') return { success: true, messageId: ticket.id };
+    return { success: false, error: ticket?.message || json.errors?.[0]?.message || `Expo push failed (${response.status})` };
+  } catch (error) {
+    console.error('Expo delivery failure:', error);
+    return { success: false, error: error.message };
+  }
+}
+
 async function sendNotification(token, title, body, userId, jobId, screen, platform = 'native') {
-  const allowedScreens = [
-    'Home', 'Request', 'HSignup', 'login', 'partime', 'fulltime', 'selectchores',
-    'Partdetails', 'Signup', 'Guarantor', 'codevalidation', 'CSignup',
-    'codevalidation2', 'hdashboard', 'cdashboard', 'admin', 'cprofile', 'csettings',
-    'cmakerequest', 'arriving', 'requestconfirmation', 'cHousehelplist',
-    'HousehelpDetail', 'hpartime', 'cstartjob', 'hstartjob', 'hcurrentjob',
-    'awaitingconfirmation', 'referandearn', 'cmappage', 'ccompletedjobs',
-    'cfulltimelivein', 'cfulltimeliveout', 'cfulltimeselection', 'cmyfulltime',
-    'csalaryhistory', 'hfulltime', 'hprofile', 'happliedjobs', 'hwallet', 'cwallet',
-  ];
   const message = {
     token,
     notification: { title, body },
     data: {
-      screen: allowedScreens.includes(screen) ? screen : 'hpartime',
+      screen: ALLOWED_SCREENS.includes(screen) ? screen : 'hpartime',
       userId: String(userId || ''),
       jobId: String(jobId || ''),
     },
