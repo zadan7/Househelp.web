@@ -30,10 +30,12 @@ const MAP_STYLE_URL = MAPBOX_TOKEN ? Mapbox.StyleURL.Light : 'https://demotiles.
 if (MAPBOX_TOKEN) Mapbox.setAccessToken(MAPBOX_TOKEN);
 
 const NOTIFY_URL = 'https://househelp-app-h28t.vercel.app/sendNotificationToUser';
+// Some profiles hold placeholders like "browser-notifications-enabled" instead of a real token.
+const isExpoToken = (t) => /^Expo(nent)?PushToken\[.+\]$/.test(String(t || ''));
 const notificationTargetsFor = (profile) => [
   profile?.webPushToken && { token: profile.webPushToken, platform: 'web' },
   profile?.fcmtoken && { token: profile.fcmtoken, platform: 'native' },
-  profile?.expotoken && { token: profile.expotoken, platform: 'expo' },
+  isExpoToken(profile?.expotoken) && { token: profile.expotoken, platform: 'expo' },
 ].filter((target) => target?.token);
 
 // If you know the exact field that stores the house-front picture, put its name here

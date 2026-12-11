@@ -87,7 +87,10 @@ app.post('/sendNotificationToUser', requireUser, async (req, res) => {
   if (result.success) {
     res.status(200).json({ message: 'Notification sent!', messageId: result.messageId });
   } else {
-    res.status(500).json({ message: 'Failed to send notification.', error: result.error });
+    // A dead/invalid token is the recipient's problem, not a server fault.
+    const deadToken = /registration-token-not-registered|invalid-registration-token|invalid-argument/.test(result.code || '')
+      || /^Not a valid Expo/.test(result.error || '');
+    res.status(deadToken ? 410 : 500).json({ message: 'Failed to send notification.', error: result.error });
   }
 });
 
@@ -179,7 +182,7 @@ async function sendNotification(token, title, body, userId, jobId, screen, platf
     return { success: true, messageId: response };
   } catch (error) {
     console.error('FCM delivery failure:', error);
-    return { success: false, error: error.message };
+    return { success: false, error: `${error.code || 'fcm-error'}: ${error.message}`, code: error.code };
   }
 }
 

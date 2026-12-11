@@ -82,6 +82,13 @@ function Login({ navigation }) {
 
       // Only overwrite saved push tokens when we actually have new ones.
       const tokens = { ...notificationTokens };
+      // Each device type keeps its own field: webPushToken (browser), fcmtoken (native FCM),
+      // expotoken (Expo). Clear a junk expotoken (e.g. "browser-notifications-enabled") left by
+      // older versions; leave the other fields alone so a user's other devices keep working.
+      if (!tokens.expotoken && user.expotoken && !/^Expo(nent)?PushToken\[.+\]$/.test(String(user.expotoken))) {
+        tokens.expotoken = null;
+        userData.expotoken = null;
+      }
       const uid = currentUid();
       if (uid && user.uid !== uid) {
         tokens.uid = uid;

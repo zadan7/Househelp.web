@@ -11,6 +11,8 @@ export async function registerForUserPushTokens() {
       ? await Notification.requestPermission()
       : Notification.permission;
     const vapidKey = process.env.EXPO_PUBLIC_FIREBASE_VAPID_KEY;
+    if (!vapidKey) console.warn('Web push disabled: EXPO_PUBLIC_FIREBASE_VAPID_KEY is not set in this build.');
+    if (permission !== 'granted') console.warn('Web push disabled: notification permission is', permission);
     if (permission !== 'granted' || !vapidKey) return {};
 
     const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
@@ -20,6 +22,7 @@ export async function registerForUserPushTokens() {
     });
     return webPushToken ? { webPushToken } : {};
   } catch (e) {
+    console.warn('Web push token failed:', e?.code || e?.message);
     return {};
   }
 }

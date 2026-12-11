@@ -63,7 +63,7 @@ export const notifyUser = (recipient, title, body, jobId, screen) => {
     : [
       { token: recipient?.webPushToken, platform: 'web' },
       { token: recipient?.fcmtoken, platform: 'native' },
-      { token: recipient?.expotoken, platform: 'expo' },
+      { token: /^Expo(nent)?PushToken\[.+\]$/.test(String(recipient?.expotoken || '')) ? recipient.expotoken : null, platform: 'expo' },
     ].filter((target) => target.token);
   if (!targets.length) return Promise.resolve();
   return Promise.all(targets.map(({ token, platform }) =>
