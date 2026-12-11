@@ -51,8 +51,10 @@ const AwaitingConfirmationScreen = ({ route, navigation }) => {
             if (jobData.househelpId && jobData.househelpId !== myId) {
               return leave('Another househelp was chosen', 'The client chose a different househelp for this job.');
             }
-            // The client dropped this househelp from the applicants.
-            if (myId && !(jobData.acceptedHelpers || []).some((h) => h.househelpId === myId) && jobData.househelpId !== myId) {
+            // The client dropped this househelp from the applicants. Skip snapshots served from the
+            // local cache: right after accepting, the cache can still hold the job from before the
+            // accept, which made this screen wrongly say "not on the applicant list".
+            if (!docSnap.metadata?.fromCache && myId && !(jobData.acceptedHelpers || []).some((h) => h.househelpId === myId) && jobData.househelpId !== myId) {
               return leave('No longer on this job', 'You are not on the applicant list for this job any more.');
             }
 
