@@ -28,6 +28,8 @@ const HStartJob = ({ navigation, route }) => {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const leftRef = React.useRef(false);
+  const seenOpenRef = React.useRef(false);
+  const completedRef = React.useRef(false);
 
   // Fixed: this screen used to load whichever job id was last stored on the phone, so a househelp
   // who had applied to several jobs could be shown the wrong one. The job it was opened for wins;
@@ -49,6 +51,17 @@ const HStartJob = ({ navigation, route }) => {
           if (snap.exists) {
             const next = { id: snap.id, ...snap.data() };
             setJobData(next);
+            // Job finished while this screen was open: clear the stack and go home, unless the
+            // platform fee still has to be paid from this screen. A job that was already
+            // completed when opened is just being viewed, so no redirect.
+            const feeDue = next.commissionStatus && !['claimed', 'confirmed'].includes(next.commissionStatus);
+            if (seenOpenRef.current && next.status === 'completed' && !feeDue && !completedRef.current) {
+              completedRef.current = true;
+              Alert.alert('Job completed', 'Payment confirmed. Well done!', [
+                { text: 'OK', onPress: () => navigation.reset({ index: 0, routes: [{ name: 'hdashboard' }] }) },
+              ], { cancelable: false });
+            }
+            if (next.status !== 'completed') seenOpenRef.current = true;
             // The client cancelled while the househelp was on this screen.
             if (next.status === 'cancelled' && !leftRef.current) {
               leftRef.current = true;

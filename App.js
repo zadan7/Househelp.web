@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { withAuthGuard } from './component/AuthGuard';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -132,6 +133,36 @@ const navigateFromNotification = (remoteMessage, contextMessage) => {
   }
 };
 
+// Dashboard pages are wrapped once, at module level, so they do not remount on re-render.
+const G_cdashboard = withAuthGuard(ClientDashboard, 'client');
+const G_cprofile = withAuthGuard(Profile, 'client');
+const G_csettings = withAuthGuard(Csettings, 'client');
+const G_cmakerequest = withAuthGuard(MakeRequest, 'client');
+const G_arriving = withAuthGuard(Arriving, 'client');
+const G_requestconfirmation = withAuthGuard(RequestConfirmation, 'client');
+const G_cHousehelplist = withAuthGuard(HousehelpList, 'client');
+const G_HousehelpDetail = withAuthGuard(HousehelpDetail, 'client');
+const G_cstartjob = withAuthGuard(CStartJob, 'client');
+const G_cmappage = withAuthGuard(CMappage, 'client');
+const G_ccompletedjobs = withAuthGuard(CcompletedJobs, 'client');
+const G_cfulltimelivein = withAuthGuard(CFulltimelivein, 'client');
+const G_cfulltimeliveout = withAuthGuard(CFulltimeliveout, 'client');
+const G_cfulltimeselection = withAuthGuard(CFulltimeSelection, 'client');
+const G_cmyfulltime = withAuthGuard(CmyFulltime, 'client');
+const G_csalaryhistory = withAuthGuard(CSalaryHistory, 'client');
+const G_referandearn = withAuthGuard(ReferAndEarn, 'client');
+const G_cwallet = withAuthGuard(Cwallet, 'client');
+const G_hdashboard = withAuthGuard(HousehelpDashboard, 'househelp');
+const G_hpartime = withAuthGuard(HPartimeRequest, 'househelp');
+const G_hstartjob = withAuthGuard(HStartJob, 'househelp');
+const G_hcurrentjob = withAuthGuard(HcurrentJob, 'househelp');
+const G_awaitingconfirmation = withAuthGuard(AwaitingConfirmationScreen, 'househelp');
+const G_hfulltime = withAuthGuard(Hfulltime, 'househelp');
+const G_hprofile = withAuthGuard(Hprofile, 'househelp');
+const G_hsettings = withAuthGuard(Hsettings, 'househelp');
+const G_happliedjobs = withAuthGuard(HappliedJobs, 'househelp');
+const G_hwallet = withAuthGuard(Hwallet, 'househelp');
+
 const MyStack = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}> 
@@ -148,35 +179,35 @@ const MyStack = () => {
       <Stack.Screen name="codevalidation" component={CodeValidation} />
       <Stack.Screen name="CSignup" component={CSignup} />
       <Stack.Screen name="codevalidation2" component={CodeValidation2} />
-      <Stack.Screen name="hdashboard" component={HousehelpDashboard} />
-      <Stack.Screen name="cdashboard" component={ClientDashboard} />
+      <Stack.Screen name="hdashboard" component={G_hdashboard} />
+      <Stack.Screen name="cdashboard" component={G_cdashboard} />
       <Stack.Screen name="admin" component={AdminDashboard} />
-      <Stack.Screen name="cprofile" component={Profile} />
-      <Stack.Screen name="csettings" component={Csettings} />
-      <Stack.Screen name="cmakerequest" component={MakeRequest} />
-      <Stack.Screen name="arriving" component={Arriving} />
-      <Stack.Screen name="requestconfirmation" component={RequestConfirmation} />
-      <Stack.Screen name="cHousehelplist" component={HousehelpList} />
-      <Stack.Screen name="HousehelpDetail" component={HousehelpDetail} />
-      <Stack.Screen name="hpartime" component={HPartimeRequest} />
-      <Stack.Screen name="cstartjob" component={CStartJob} />
-      <Stack.Screen name="hstartjob" component={HStartJob} />
-      <Stack.Screen name="hcurrentjob" component={HcurrentJob} />
-      <Stack.Screen name="awaitingconfirmation" component={AwaitingConfirmationScreen} />
-      <Stack.Screen name="referandearn" component={ReferAndEarn} />
-      <Stack.Screen name="cmappage" component={CMappage} />
-      <Stack.Screen name="ccompletedjobs" component={CcompletedJobs} />
-      <Stack.Screen name="cfulltimelivein" component={CFulltimelivein} />
-      <Stack.Screen name="cfulltimeliveout" component={CFulltimeliveout} />
-      <Stack.Screen name="cfulltimeselection" component={CFulltimeSelection} />
-      <Stack.Screen name="cmyfulltime" component={CmyFulltime} />
-      <Stack.Screen name="csalaryhistory" component={CSalaryHistory} />
-      <Stack.Screen name="hfulltime" component={Hfulltime} />
-      <Stack.Screen name="hprofile" component={Hprofile} />
-      <Stack.Screen name="hsettings" component={Hsettings} />
-      <Stack.Screen name="happliedjobs" component={HappliedJobs} />
-      <Stack.Screen name="hwallet" component={Hwallet} />
-      <Stack.Screen name="cwallet" component={Cwallet} />
+      <Stack.Screen name="cprofile" component={G_cprofile} />
+      <Stack.Screen name="csettings" component={G_csettings} />
+      <Stack.Screen name="cmakerequest" component={G_cmakerequest} />
+      <Stack.Screen name="arriving" component={G_arriving} />
+      <Stack.Screen name="requestconfirmation" component={G_requestconfirmation} />
+      <Stack.Screen name="cHousehelplist" component={G_cHousehelplist} />
+      <Stack.Screen name="HousehelpDetail" component={G_HousehelpDetail} />
+      <Stack.Screen name="hpartime" component={G_hpartime} />
+      <Stack.Screen name="cstartjob" component={G_cstartjob} />
+      <Stack.Screen name="hstartjob" component={G_hstartjob} />
+      <Stack.Screen name="hcurrentjob" component={G_hcurrentjob} />
+      <Stack.Screen name="awaitingconfirmation" component={G_awaitingconfirmation} />
+      <Stack.Screen name="referandearn" component={G_referandearn} />
+      <Stack.Screen name="cmappage" component={G_cmappage} />
+      <Stack.Screen name="ccompletedjobs" component={G_ccompletedjobs} />
+      <Stack.Screen name="cfulltimelivein" component={G_cfulltimelivein} />
+      <Stack.Screen name="cfulltimeliveout" component={G_cfulltimeliveout} />
+      <Stack.Screen name="cfulltimeselection" component={G_cfulltimeselection} />
+      <Stack.Screen name="cmyfulltime" component={G_cmyfulltime} />
+      <Stack.Screen name="csalaryhistory" component={G_csalaryhistory} />
+      <Stack.Screen name="hfulltime" component={G_hfulltime} />
+      <Stack.Screen name="hprofile" component={G_hprofile} />
+      <Stack.Screen name="hsettings" component={G_hsettings} />
+      <Stack.Screen name="happliedjobs" component={G_happliedjobs} />
+      <Stack.Screen name="hwallet" component={G_hwallet} />
+      <Stack.Screen name="cwallet" component={G_cwallet} />
     </Stack.Navigator>
   );
 };

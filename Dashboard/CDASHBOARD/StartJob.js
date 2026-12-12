@@ -78,6 +78,8 @@ const CStartJob = ({ navigation, route }) => {
   const [comment, setComment] = useState('');
   const [documentId, setDocumentId] = useState(routeJobId);
   const cancelledRef = React.useRef(false);
+  const seenOpenRef = React.useRef(false);
+  const completedRef = React.useRef(false);
   const [processingPayment, setProcessingPayment] = useState(false);
   const [bankName, setBankName] = useState('');
   const [reference, setReference] = useState('');
@@ -109,6 +111,15 @@ const CStartJob = ({ navigation, route }) => {
           if (docExists(docSnap)) {
             const next = docSnap.data();
             setJobData(next);
+            // Job finished while this screen was open (paid + all chores done): clear the stack and go home.
+            // A job that was already completed when opened is just being viewed, so no redirect.
+            if (seenOpenRef.current && next.status === 'completed' && !completedRef.current) {
+              completedRef.current = true;
+              Alert.alert('Job completed', 'All chores are done and payment is confirmed. Thank you!', [
+                { text: 'OK', onPress: () => navigation.reset({ index: 0, routes: [{ name: 'cdashboard' }] }) },
+              ], { cancelable: false });
+            }
+            if (next.status !== 'completed') seenOpenRef.current = true;
             if (next.status === 'cancelled' && !cancelledRef.current) {
               cancelledRef.current = true;
               Alert.alert('Job cancelled', 'This job was cancelled.', [
