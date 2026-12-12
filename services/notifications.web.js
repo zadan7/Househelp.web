@@ -35,3 +35,4 @@ export async function listenForMessages(callback) {
     return () => {};
   }
 }
+export const showForegroundNotification = () => {};

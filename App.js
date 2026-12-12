@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import './services/webAlert';
-import { listenForMessages } from './services/notifications';
+import { listenForMessages, showForegroundNotification } from './services/notifications';
 import { store, useStore } from './store';
 
 // --- ALL YOUR PAGE IMPORTS ---
@@ -40,6 +41,7 @@ import { CmyFulltime } from './Dashboard/CDASHBOARD/CmyFulltime';
 import { CSalaryHistory } from './Dashboard/CDASHBOARD/CSalaryHistory';
 import { Hfulltime } from './Dashboard/HDASHBOARD/Hfulltime';
 import { Hprofile } from './Dashboard/HDASHBOARD/Hprofile';
+import { Hsettings } from './Dashboard/HDASHBOARD/Hsettings';
 import { HappliedJobs } from './Dashboard/HDASHBOARD/HappliedJobs';
 import { Hwallet } from './wallets/Hwallet';
 import { Cwallet } from './wallets/Cwallet';
@@ -69,6 +71,7 @@ const linking = {
       admin: 'admin',
       cprofile: 'client/profile',
       csettings: 'client/settings',
+      hsettings: 'househelp/settings',
       cmakerequest: 'client/request',
       arriving: 'client/arriving',
       requestconfirmation: 'client/requests',
@@ -170,6 +173,7 @@ const MyStack = () => {
       <Stack.Screen name="csalaryhistory" component={CSalaryHistory} />
       <Stack.Screen name="hfulltime" component={Hfulltime} />
       <Stack.Screen name="hprofile" component={Hprofile} />
+      <Stack.Screen name="hsettings" component={Hsettings} />
       <Stack.Screen name="happliedjobs" component={HappliedJobs} />
       <Stack.Screen name="hwallet" component={Hwallet} />
       <Stack.Screen name="cwallet" component={Cwallet} />
@@ -217,7 +221,11 @@ useEffect(() => {
   let unsubscribeForeground = () => {};
   let mounted = true;
   listenForMessages((remoteMessage) => {
-    if (typeof window === 'undefined' || Notification.permission !== 'granted') return;
+    if (Platform.OS !== 'web') {
+      showForegroundNotification(remoteMessage);
+      return;
+    }
+    if (typeof window === 'undefined' || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     const notification = new Notification(
       remoteMessage.notification?.title || 'Notification',
       { body: remoteMessage.notification?.body || 'New message received' }

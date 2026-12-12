@@ -172,8 +172,12 @@ function HSignup({ navigation }) {
       if (f.password.length < 6) e.password = 'Use at least 6 characters.';
       if (f.password !== f.Cpassword) e.Cpassword = 'Passwords do not match.';
     }
-    if (!/^\d{10}$/.test(f.accountnumber.trim())) e.accountnumber = 'Enter your 10-digit account number.';
-    if (!f.bankcode) e.bankcode = 'Select your bank.';
+    // Bank details are optional at signup (they can be added later in Settings), but if the
+    // househelp starts filling them in, both parts must be complete.
+    if (f.accountnumber.trim() || f.bankcode) {
+      if (!/^\d{10}$/.test(f.accountnumber.trim())) e.accountnumber = 'Enter your 10-digit account number.';
+      if (!f.bankcode) e.bankcode = 'Select your bank.';
+    }
     if (!f.address.trim()) e.address = 'Enter your address.';
     const age = ageFromDob(f.dateOfBirth);
     if (age === null) e.dateOfBirth = 'Use the format DD/MM/YYYY.';
@@ -185,7 +189,6 @@ function HSignup({ navigation }) {
     if (!f.lga) e.lga = 'Select your LGA.';
     if (!selectedJobs.length) e.selectedJobs = 'Select at least one job type.';
     if (!facePicture) e.facePicture = 'A profile photo is required.';
-    if (!location) e.location = 'We need your location to match you with nearby jobs.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -250,7 +253,7 @@ function HSignup({ navigation }) {
         AsyncStorage.setItem('facepicture', facePicture),
         AsyncStorage.setItem('password', googleUid ? '' : form.password),
         googleUid ? AsyncStorage.setItem('googleuid', googleUid) : AsyncStorage.removeItem('googleuid'),
-        AsyncStorage.setItem('hlocation', JSON.stringify(location)),
+        location ? AsyncStorage.setItem('hlocation', JSON.stringify(location)) : AsyncStorage.removeItem('hlocation'),
         AsyncStorage.setItem('haccountnumber', form.accountnumber.trim()),
         AsyncStorage.setItem('hbankcode', form.bankcode),
       ]);
@@ -297,7 +300,7 @@ function HSignup({ navigation }) {
 
       <Card title="Where you get paid" icon="wallet-outline">
         <Text style={{ color: colors.muted, fontSize: 13 }}>
-          Your pay is sent to this account, so double-check the details.
+          Your pay is sent to this account, so double-check the details. You can skip this now and add it later in Settings.
         </Text>
         <Field label="Account number" value={form.accountnumber} onChangeText={set('accountnumber')} error={errors.accountnumber} keyboardType="number-pad" maxLength={10} />
         <BankPicker onBankSelect={onBank} />
@@ -318,7 +321,7 @@ function HSignup({ navigation }) {
           <Text style={hs.locText}>
             {locStatus === 'ok' && 'Location captured'}
             {locStatus === 'loading' && 'Getting your location…'}
-            {locStatus === 'denied' && 'Location is off. We need it to show you nearby jobs.'}
+            {locStatus === 'denied' && 'Location is off. You can continue and set it later in Settings.'}
           </Text>
           {locStatus === 'denied' ? (
             <TouchableOpacity onPress={fetchLocation}><Text style={hs.retry}>Retry</Text></TouchableOpacity>
@@ -523,7 +526,7 @@ const uploadDataToFirestore = async (collectionName, data) => {
         setEmploymentType(hemplaymenttype);
         setExperience(hexperience);
         setSelectedJobs(JSON.parse(hselectedJob || "[]"));
-        setLocation(JSON.parse(hLocation || "{}"));
+        setLocation(hLocation ? JSON.parse(hLocation) : null);
         setNotificationTokens(notificationTokens);
         
         // Consolidated data object
@@ -545,7 +548,7 @@ const uploadDataToFirestore = async (collectionName, data) => {
           googleUid: hgoogleuid,
           accountnumber: haccountnumber,
           bankcode: hbankcode,
-          location: JSON.parse(hLocation || "{}"),
+          location: hLocation ? JSON.parse(hLocation) : null,
           ...notificationTokens,
         });
         console.log("CodeValidation: Data set:", { code: storedCode, name: hname, email: hemail });

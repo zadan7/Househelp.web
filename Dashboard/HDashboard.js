@@ -17,6 +17,7 @@ const TILES = [
   { title: 'Applied jobs', subtitle: 'Jobs you applied for', icon: 'calendar-outline', screen: 'happliedjobs' },
   { title: 'Wallet', subtitle: 'Earnings and payouts', icon: 'wallet-outline', screen: 'hwallet' },
   { title: 'Profile', subtitle: 'Your details', icon: 'person-outline', screen: 'hprofile' },
+  { title: 'Settings', subtitle: 'Location and bank details', icon: 'settings-outline', screen: 'hsettings' },
 ];
 
 const greeting = () => {

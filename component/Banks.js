@@ -3,9 +3,9 @@ import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { colors, space, radius, type } from './theme';
 
-const BankPicker = ({ onBankSelect }) => {
+const BankPicker = ({ onBankSelect, initialValue = '' }) => {
   const [banks, setBanks] = useState([]);
-  const [selectedBank, setSelectedBank] = useState('');
+  const [selectedBank, setSelectedBank] = useState(initialValue ? String(initialValue) : '');
   const [loading, setLoading] = useState(true);
 
    const fetchBanks = async () => {

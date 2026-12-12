@@ -24,4 +24,27 @@ export async function registerForUserPushTokens() {
   return tokens;
 }
 
-export const listenForMessages = (callback) => messaging().onMessage(callback);
+// Show alerts/sounds while the app is open (otherwise iOS/Android hide them in the foreground).
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowAlert: true, shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+});
+
+// Returns a Promise of the unsubscribe function, same as the web version, so App.js can treat both alike.
+export const listenForMessages = async (callback) => {
+  try {
+    return messaging().onMessage(callback);
+  } catch (e) {
+    return () => {};
+  }
+};
+
+// FCM does not display messages that arrive while the app is open, so show them locally.
+export const showForegroundNotification = async (remoteMessage) => {
+  try {
+    const { title, body } = remoteMessage?.notification || {};
+    await Notifications.scheduleNotificationAsync({
+      content: { title: title || 'Notification', body: body || 'New message received', data: remoteMessage?.data || {} },
+      trigger: null,
+    });
+  } catch (e) {}
+};

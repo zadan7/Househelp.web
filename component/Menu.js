@@ -22,8 +22,6 @@ const CLIENT_ITEMS = [
   { label: 'Settings', icon: 'settings-outline', route: 'csettings' },
 ];
 
-// The old househelp "Settings" entry pointed at a route that is not registered ("hsettings")
-// and crashed on tap, so it is left out until that screen exists.
 const HOUSEHELP_ITEMS = [
   { label: 'Dashboard', icon: 'home-outline', route: 'hdashboard' },
   { label: 'Fulltime requests', icon: 'briefcase-outline', route: 'hfulltime' },
@@ -31,6 +29,7 @@ const HOUSEHELP_ITEMS = [
   { label: 'Applied jobs', icon: 'calendar-outline', route: 'happliedjobs' },
   { label: 'Wallet', icon: 'wallet-outline', route: 'hwallet' },
   { label: 'Profile', icon: 'person-outline', route: 'hprofile' },
+  { label: 'Settings', icon: 'settings-outline', route: 'hsettings' },
 ];
 
 const Drawer = ({ navigation, items, storageKey, roleLabel, fabStyle }) => {
