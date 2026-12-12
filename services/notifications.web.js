@@ -6,7 +6,10 @@ const messagingSupported = async () =>
 
 export async function registerForUserPushTokens() {
   try {
-    if (!(await messagingSupported())) return {};
+    if (!(await messagingSupported())) {
+      console.warn('Web push disabled: this browser/page does not support Firebase messaging (needs https, service workers, and on iPhone an installed home-screen app).');
+      return {};
+    }
     const permission = Notification.permission === 'default'
       ? await Notification.requestPermission()
       : Notification.permission;

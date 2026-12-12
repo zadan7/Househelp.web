@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Image, Alert, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
 import { store } from '../store';
 import { Ionicons } from '@expo/vector-icons';
@@ -69,8 +69,11 @@ function Login({ navigation }) {
   const [rememberFor30Days, setRememberFor30Days] = useState(false);
   const [notificationTokens, setNotificationTokens] = useState({});
 
+  // Browsers only show the "Allow notifications" prompt reliably (and Safari only at all) when it
+  // is triggered by a tap, so it is requested again from the Log in button as well as on load.
+  const tokensRef = useRef(null);
   useEffect(() => {
-    registerForUserPushTokens().then(setNotificationTokens);
+    tokensRef.current = registerForUserPushTokens().then((t) => { setNotificationTokens(t); return t; });
   }, []);
 
   const enter = async (role, user) => {
@@ -81,7 +84,8 @@ function Login({ navigation }) {
       const userData = { ...safeUser, id: user.id };
 
       // Only overwrite saved push tokens when we actually have new ones.
-      const tokens = { ...notificationTokens };
+      const fresh = (await tokensRef.current?.catch(() => null)) || {};
+      const tokens = { ...notificationTokens, ...fresh };
       // Each device type keeps its own field: webPushToken (browser), fcmtoken (native FCM),
       // expotoken (Expo). Clear a junk expotoken (e.g. "browser-notifications-enabled") left by
       // older versions; leave the other fields alone so a user's other devices keep working.
@@ -118,6 +122,8 @@ function Login({ navigation }) {
   };
 
   const handleLogin = async () => {
+    // Must be the first thing in the tap handler so the browser counts it as a user gesture.
+    tokensRef.current = registerForUserPushTokens().then((t) => { setNotificationTokens(t); return t; });
     const typed = email.trim();
     if (!typed || !password) {
       setError('Enter your email and password.');

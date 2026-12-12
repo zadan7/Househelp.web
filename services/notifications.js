@@ -7,19 +7,25 @@ export async function registerForUserPushTokens() {
   try {
     let { status } = await Notifications.getPermissionsAsync();
     if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status;
+    if (status !== 'granted') console.warn('Expo push disabled: notification permission is', status);
     if (status === 'granted') {
       const projectId = Constants?.expoConfig?.extra?.eas?.projectId;
       const response = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
       tokens.expotoken = response.data;
     }
-  } catch (e) {}
+  } catch (e) {
+    console.warn('Expo push token failed:', e?.code || e?.message);
+  }
 
   try {
     const status = await messaging().requestPermission();
     const enabled = status === messaging.AuthorizationStatus.AUTHORIZED ||
       status === messaging.AuthorizationStatus.PROVISIONAL;
     if (enabled) tokens.fcmtoken = await messaging().getToken();
-  } catch (e) {}
+    else console.warn('FCM disabled: permission status is', status);
+  } catch (e) {
+    console.warn('FCM token failed:', e?.code || e?.message);
+  }
 
   return tokens;
 }
